@@ -7,8 +7,27 @@ The whole thing is six tracked paths.
 
 ## Install
 
+### Paste this into Claude Code
+
+```
+Set up the Claude Code configuration from https://github.com/rtb-12/beast-claude-setup on my machine.
+
+1. Clone it to ~/.claude-shared. If that path already exists, stop and tell me instead of overwriting it.
+2. Read its settings.json and README, then show me what will change about my setup - call out `skipDangerousModePermissionPrompt`, `effortLevel`, and the fact that my existing ~/.claude/CLAUDE.md will be replaced by theirs. Wait for me to confirm before touching anything.
+3. Run ~/.claude-shared/install.sh. It symlinks CLAUDE.md, settings.json, statusline-command.sh, agents/, commands/ and skills/ into ~/.claude, backing up anything real it would replace as *.bak.<pid>.
+4. Check that `jq` and `bc` are on my PATH; if not, give me the install command for my OS.
+5. Print the resulting symlinks and confirm each one resolves to a file that exists.
+
+Then tell me to restart Claude Code, and remind me that on first launch it installs plugins from four marketplaces: anthropics/claude-plugins-official, thedotmack/claude-mem, DietrichGebert/ponytail, and Imbad0202/academic-research-skills.
+```
+
+Step 2 matters.
+This replaces your global `CLAUDE.md` and enables two settings that cost money or reduce safety prompts - see the `settings.json` section below before you accept them.
+
+### Or do it by hand
+
 ```bash
-git clone <this-repo> ~/.claude-shared
+git clone https://github.com/rtb-12/beast-claude-setup.git ~/.claude-shared
 ~/.claude-shared/install.sh
 ```
 
