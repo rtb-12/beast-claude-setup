@@ -2,7 +2,7 @@
   "model": "opus[1m]",
   "statusLine": {
     "type": "command",
-    "command": "bash /Users/ronitchawla/.claude-shared/statusline-command.sh"
+    "command": "bash $HOME/.claude/statusline-command.sh"
   },
   "enabledPlugins": {
     "code-review@claude-plugins-official": true,
