@@ -18,7 +18,7 @@ Set up the Claude Code configuration from https://github.com/rtb-12/beast-claude
 4. Check that `jq` and `bc` are on my PATH; if not, give me the install command for my OS.
 5. Print the resulting symlinks and confirm each one resolves to a file that exists.
 
-Then tell me to restart Claude Code, and remind me that on first launch it installs plugins from four marketplaces: anthropics/claude-plugins-official, thedotmack/claude-mem, DietrichGebert/ponytail, and Imbad0202/academic-research-skills.
+Then tell me to restart Claude Code, and remind me that on first launch it installs plugins from five marketplaces: anthropics/claude-plugins-official, thedotmack/claude-mem, DietrichGebert/ponytail, Imbad0202/academic-research-skills, and calimero-network/ai-code-reviewer.
 ```
 
 Step 2 matters.
@@ -89,6 +89,7 @@ Third-party:
 - `claude-mem` (`thedotmack/claude-mem`) - cross-session memory. Captures observations from transcripts and injects relevant past work at session start.
 - `ponytail` (`DietrichGebert/ponytail`) - an anti-over-engineering persona that forces the smallest solution that actually works.
 - `academic-research-skills` (`Imbad0202/academic-research-skills`) - multi-agent research and paper pipelines.
+- `ai-review` (`calimero-network/ai-code-reviewer`) - multi-agent review of uncommitted work, using the same pipeline as the Calimero PR bot.
 
 ## Not in this repo, and never should be
 
