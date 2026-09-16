@@ -1,8 +1,8 @@
 # claude-shared
 
-My Claude Code setup: global instructions, a delegating orchestrator mode, a responsive statusline, and the plugin set that supplies every skill.
+My Claude Code setup: global instructions, a delegating orchestrator mode, a pull-request command, memory shared across Claude accounts, a responsive statusline, and the plugin set that supplies every skill.
 
-The whole thing is six tracked paths.
+The whole thing is seven symlinked paths.
 `~/.claude/` holds only symlinks into this repo, so editing a file here is live immediately - there is no sync step and nothing to drift.
 
 ## Install
@@ -13,8 +13,8 @@ The whole thing is six tracked paths.
 Set up the Claude Code configuration from https://github.com/rtb-12/beast-claude-setup on my machine.
 
 1. Clone it to ~/.claude-shared. If that path already exists, stop and tell me instead of overwriting it.
-2. Read its settings.json and README, then show me what will change about my setup - call out `skipDangerousModePermissionPrompt`, `effortLevel`, and the fact that my existing ~/.claude/CLAUDE.md will be replaced by theirs. Wait for me to confirm before touching anything.
-3. Run ~/.claude-shared/install.sh. It symlinks CLAUDE.md, settings.json, statusline-command.sh, agents/, commands/ and skills/ into ~/.claude, backing up anything real it would replace as *.bak.<pid>.
+2. Read its settings.json and README, then show me what will change about my setup - call out `skipDangerousModePermissionPrompt`, `effortLevel`, the session-start hook that moves my per-project memory into ~/.claude-memory, and the fact that my existing ~/.claude/CLAUDE.md will be replaced by theirs. Wait for me to confirm before touching anything.
+3. Run ~/.claude-shared/install.sh. It symlinks CLAUDE.md, settings.json, statusline-command.sh, link-memory.sh, agents/, commands/ and skills/ into ~/.claude, backing up anything real it would replace as *.bak.<pid>.
 4. Check that `jq` and `bc` are on my PATH; if not, give me the install command for my OS.
 5. Print the resulting symlinks and confirm each one resolves to a file that exists.
 
@@ -41,7 +41,7 @@ Requires `jq` and `bc` for the statusline (`brew install jq`).
 
 ### `settings.json`
 
-Model, effort level, TUI mode, statusline hook, and the declarative plugin list.
+Model, effort level, TUI mode, the statusline and session-start hooks, and the declarative plugin list.
 Plugins are *named*, not vendored - `~/.claude/plugins/cache/` is a rebuildable artifact, like `node_modules`, so it stays out of git.
 
 Two settings are personal risk choices, not recommendations - read them before you adopt this file:
@@ -52,7 +52,7 @@ Two settings are personal risk choices, not recommendations - read them before y
 ### `CLAUDE.md`
 
 Global instructions applied to every project.
-Two halves: general engineering rules (comment budgets, no agent attribution in commits, mechanical checks over written instructions), and the model-delegation matrix that powers orchestrator mode.
+Three parts: general engineering rules (comment budgets, no agent attribution in commits, mechanical checks over written instructions), git and pull-request rules (confirm before pushing or replying in the user's name, small stacked PRs, no breaking-change markers), and the model-delegation matrix that powers orchestrator mode.
 
 ### `agents/` + `commands/mode.md` - orchestrator mode
 
@@ -64,10 +64,23 @@ Three subagents pinned to different models by frontmatter:
 | `standard-executor` | Sonnet | implementation from a clear plan, tests, docs |
 | `light-executor` | Haiku | renames, boilerplate, formatting, lookups |
 
-`/mode fable` turns the session into a coordinator that scores each task on intelligence and taste, keeps only the 9-10 work, and routes the rest down to the cheapest model that clears the bar.
-`/mode opus` turns it off and does everything in-session.
+On Fable or Opus the session is a coordinator by default: it scores each task on intelligence and taste, keeps the work its own tier needs (9-10 on Fable, 7-10 on Opus), and routes the rest down to the cheapest model that clears the bar.
+`/mode solo` turns that off and does everything in-session; `/mode orchestrator` turns it back on.
 
 There is no framework here - it is three markdown files and a routing table.
+
+### `commands/pr.md` - pull-request upkeep
+
+`/pr <url>` reads a PR's state with `gh` and takes the next step: restacks the children after a merge, rebases away conflicts, reproduces and fixes failing checks, and works through open review threads.
+It commits locally, then asks once before pushing, posting the drafted replies, and resolving threads.
+It ends with every PR in the stack, in merge order, and what each is waiting on.
+
+### `link-memory.sh` - one memory across accounts
+
+Claude Code keeps per-project memory inside each config dir, so a second account (`CLAUDE_CONFIG_DIR=~/.claude-work`) starts with none of it.
+A session-start hook runs this script, which merges each project's memory dir into `~/.claude-memory/<project>` and replaces it with a symlink.
+Index lines are merged, identical files deduplicated, and a same-named file that differs is kept under an `.<account>.md` suffix and reported.
+`test-link-memory.sh` checks all of that, and CI runs it with `shellcheck`.
 
 ### `statusline-command.sh`
 
@@ -93,6 +106,6 @@ Third-party:
 
 ## Not in this repo, and never should be
 
-`claude-mem` keeps its database in `~/.claude-mem/` and Claude Code keeps transcripts, session state, and per-project memory under `~/.claude/`.
+`claude-mem` keeps its database in `~/.claude-mem/` and Claude Code keeps transcripts and session state under `~/.claude/` and per-project memory under `~/.claude-memory/`.
 Those are personal work history, not configuration.
 Installing this repo gives you the memory *system* with an empty database, which is what you want.
