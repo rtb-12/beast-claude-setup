@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Claude Code status line — responsive, emoji-flavoured
-#   Wide  (>=100): 📁 dir 🌿 branch · 🤖 Model  🧠 [████░░░░░░░░░░░░░░░░] 62% · 200K · 💰 $0.42
+#   Wide  (>=100): 📁 dir 🌿 branch · 🤖 Model 🧠 [████░░░░░░░░░░░░░░░░] 62% · 200K · 💰 $0.42
 #   Medium (60-99): 📁 dir 🌿 branch · 🤖 Model 🧠 [██████░░░░] 62% · 💰 $0.42
 #   Narrow  (<60):  📁 dir 🌿 branch · 🤖 Model · 62% · 💰 $0.42
 #   Fallback:       📁 dir 🌿 branch
@@ -50,8 +50,8 @@ if [ -n "$used" ]; then
   [ "$filled20" -lt 0  ] 2>/dev/null && filled20=0
   empty20=$((20 - filled20))
   bar20=""
-  for i in $(seq 1 "$filled20" 2>/dev/null); do bar20="${bar20}█"; done
-  for i in $(seq 1 "$empty20"  2>/dev/null); do bar20="${bar20}░"; done
+  for _ in $(seq 1 "$filled20" 2>/dev/null); do bar20="${bar20}█"; done
+  for _ in $(seq 1 "$empty20"  2>/dev/null); do bar20="${bar20}░"; done
 
   # Medium bar: 10 chars
   filled10=$(printf "%.0f" "$(echo "$used * 10 / 100" | bc -l 2>/dev/null || echo "0")")
@@ -59,8 +59,8 @@ if [ -n "$used" ]; then
   [ "$filled10" -lt 0  ] 2>/dev/null && filled10=0
   empty10=$((10 - filled10))
   bar10=""
-  for i in $(seq 1 "$filled10" 2>/dev/null); do bar10="${bar10}█"; done
-  for i in $(seq 1 "$empty10"  2>/dev/null); do bar10="${bar10}░"; done
+  for _ in $(seq 1 "$filled10" 2>/dev/null); do bar10="${bar10}█"; done
+  for _ in $(seq 1 "$empty10"  2>/dev/null); do bar10="${bar10}░"; done
 
   pct=$(printf "%.0f%%" "$used")
 else
@@ -161,7 +161,7 @@ fi
 # --- Wide tier (>=100 cols) ---
 wide="📁 ${dir_name}"
 [ -n "$branch" ] && wide="${wide} 🌿 ${branch}"
-wide="${wide} · 🤖 ${model_full}  🧠 [${bar20}] ${pct} · ${ctx_size} · 💰 ${cost_str}"
+wide="${wide} · 🤖 ${model_full} 🧠 [${bar20}] ${pct} · ${ctx_size} · 💰 ${cost_str}"
 
 # --- Medium tier (60-99 cols) ---
 medium="📁 ${dir_name}"
