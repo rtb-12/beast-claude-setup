@@ -56,6 +56,17 @@
   "skipDangerousModePermissionPrompt": true,
   "theme": "auto",
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash $HOME/.claude/no-blocking-polls.sh"
+          }
+        ]
+      }
+    ],
     "SessionStart": [
       {
         "hooks": [

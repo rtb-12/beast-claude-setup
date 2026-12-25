@@ -7,3 +7,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: shellcheck *.sh
       - run: ./test-link-memory.sh
+      - run: ./test-no-blocking-polls.sh
