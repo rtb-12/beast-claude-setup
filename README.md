@@ -2,7 +2,7 @@
 
 My Claude Code setup: global instructions, a delegating orchestrator mode, a pull-request command, memory shared across Claude accounts, a responsive statusline, and the plugin set that supplies every skill.
 
-The whole thing is seven symlinked paths.
+The whole thing is eight symlinked paths.
 `~/.claude/` holds only symlinks into this repo, so editing a file here is live immediately - there is no sync step and nothing to drift.
 
 ## Install
@@ -14,7 +14,7 @@ Set up the Claude Code configuration from https://github.com/rtb-12/beast-claude
 
 1. Clone it to ~/.claude-shared. If that path already exists, stop and tell me instead of overwriting it.
 2. Read its settings.json and README, then show me what will change about my setup - call out `skipDangerousModePermissionPrompt`, `effortLevel`, the session-start hook that moves my per-project memory into ~/.claude-memory, and the fact that my existing ~/.claude/CLAUDE.md will be replaced by theirs. Wait for me to confirm before touching anything.
-3. Run ~/.claude-shared/install.sh. It symlinks CLAUDE.md, settings.json, statusline-command.sh, link-memory.sh, agents/, commands/ and skills/ into ~/.claude, backing up anything real it would replace as *.bak.<pid>.
+3. Run ~/.claude-shared/install.sh. It symlinks CLAUDE.md, settings.json, statusline-command.sh, link-memory.sh, no-blocking-polls.sh, agents/, commands/ and skills/ into ~/.claude, backing up anything real it would replace as *.bak.<pid>.
 4. Check that `jq` and `bc` are on my PATH; if not, give me the install command for my OS.
 5. Print the resulting symlinks and confirm each one resolves to a file that exists.
 
@@ -81,6 +81,13 @@ Claude Code keeps per-project memory inside each config dir, so a second account
 A session-start hook runs this script, which merges each project's memory dir into `~/.claude-memory/<project>` and replaces it with a symlink.
 Index lines are merged, identical files deduplicated, and a same-named file that differs is kept under an `.<account>.md` suffix and reported.
 `test-link-memory.sh` checks all of that, and CI runs it with `shellcheck`.
+
+### `no-blocking-polls.sh` - waits go to the background
+
+A hook on every Bash call refuses a foreground loop around a `sleep` of 5 seconds or more, and tells the agent to send it again with `run_in_background: true`.
+The session then works on, or ends its turn, and is woken when the loop exits.
+Subagents are let through, as nothing wakes one after its turn ends.
+`test-no-blocking-polls.sh` checks what it refuses, and CI runs it.
 
 ### `statusline-command.sh`
 
